@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page is not in the index." noindex>
+  <main id="main" class="notfound">
+    <div class="container">
+      <p class="eyebrow">404</p>
+      <h1 class="notfound__code">Off the shelf.</h1>
+      <p class="notfound__body">
+        This page is not in the index. It may have moved, or the link may be wrong.
+      </p>
+      <div class="notfound__links">
+        <a class="text-link" href="/">Back to the index</a>
+        <a class="text-link" href="/search">Search the entries</a>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

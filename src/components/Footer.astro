@@ -1,0 +1,61 @@
+---
+import { categories, categoryCount } from '../lib/directory';
+import { site } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <p class="footer-wordmark">Shelfmark</p>
+      <p class="footer-tagline">A curated index of free tools that run in the browser.</p>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col footer-col--wide">
+        <h2>Index</h2>
+        <ul>
+          {
+            categories.map((category) => (
+              <li>
+                <a href={`/category/${category.slug}`}>{category.name}</a>{' '}
+                <span class="muted">({categoryCount(category.slug)})</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="/search">Search</a></li>
+          <li><a href="/submit">Submit a tool</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/changelog">Changelog</a></li>
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href={site.repo} rel="noopener">GitHub</a></li>
+          <li><a href={`${site.repo}/issues`} rel="noopener">Corrections</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-col--wide">
+        <h2>Colophon</h2>
+        <p>
+          Set in Instrument Serif and Space Grotesk. Built with Astro and hand-written CSS - no
+          tracking, no accounts, no cookies.
+        </p>
+        <p>Saved tools stay in your browser's localStorage.</p>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <span>Shelfmark, 2026</span>
+      <span>
+        Entries checked by hand - <a href="/about#verification">verification policy</a>
+      </span>
+    </div>
+  </div>
+</footer>

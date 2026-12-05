@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryStrip from '../components/CategoryStrip.astro';
+import { categories, categoryBySlug, formatDate, priceLabels, toolBySlug, tools } from '../lib/directory';
+import { site } from '../data/site';
+
+const total = tools.length;
+const categoryTotal = categories.length;
+const picks = site.staffPicks
+  .map((pick) => ({ ...pick, tool: toolBySlug[pick.slug] }))
+  .filter((pick) => pick.tool);
+const recent = [...tools]
+  .sort((a, b) => b.addedAt.localeCompare(a.addedAt))
+  .slice(0, 6);
+---
+
+<BaseLayout description={site.description}>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <p class="eyebrow hero__eyebrow">
+          <span>An index of free browser tools</span>
+          <span aria-hidden="true">·</span>
+          <span>{total} entries, {categoryTotal} categories</span>
+          <span aria-hidden="true">·</span>
+          <span>No accounts</span>
+        </p>
+
+        <h1 class="hero__title" id="hero-title">Useful things,<br /><em>filed by hand.</em></h1>
+
+        <div class="hero__row">
+          <div class="hero__search">
+            <form class="search-form" role="search" action="/search" method="get">
+              <label class="visually-hidden" for="home-search">Search the index</label>
+              <input
+                id="home-search"
+                data-search-input
+                type="search"
+                name="q"
+                placeholder="Search the index - try “json”"
+                autocomplete="off"
+              />
+              <button type="submit" aria-label="Search">
+                <span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <p class="search-hints">
+              Try
+              <a href="/search?q=compress+image">compress image</a>,
+              <a href="/search?q=json">json</a>,
+              <a href="/search?q=convert+pdf">convert pdf</a>
+            </p>
+          </div>
+
+          <p class="hero__intro">
+            {total} hand-checked entries across {categoryTotal} categories. Every tool runs in a
+            browser and has a free way in - no installs, no accounts, no affiliate links.
+          </p>
+        </div>
+
+        <CategoryStrip />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="picks-title">
+      <div class="container split">
+        <div class="split__aside">
+          <p class="section-label">01 / Staff picks</p>
+          <h2 class="section-title" id="picks-title">Four we keep open</h2>
+          <p class="section-note">
+            Chosen by hand, not by a ranking algorithm. Every pick is free to use in a browser.
+          </p>
+        </div>
+
+        <ol class="picks__list split__main">
+          {
+            picks.map((pick, index) => (
+              <li class="pick">
+                <span class="pick__index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 class="pick__name">
+                    <a href={`/tool/${pick.tool.slug}`}>{pick.tool.name}</a>
+                  </h3>
+                  <p class="pick__note">{pick.note}</p>
+                  <p class="pick__meta">
+                    <span>{categoryBySlug[pick.tool.category]?.name}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{pick.tool.tags.slice(0, 2).join(', ')}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{priceLabels[pick.tool.pricing]}</span>
+                  </p>
+                </div>
+                <span class="pick__arrow" aria-hidden="true">→</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="recent-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-label">02 / Recently added</p>
+            <h2 class="section-title" id="recent-title">New to the shelf</h2>
+          </div>
+          <a class="text-link" href="/search">All entries <span aria-hidden="true">→</span></a>
+        </div>
+
+        <ul class="recent-list">
+          {
+            recent.map((tool) => (
+              <li class="recent">
+                <a href={`/tool/${tool.slug}`}>
+                  <span class="recent__name">{tool.name}</span>
+                  <span class="recent__leader" aria-hidden="true" />
+                  <span class="recent__meta">
+                    <span class="recent__cat">{categoryBySlug[tool.category]?.name}</span>
+                    <time datetime={tool.addedAt}>{formatDate(tool.addedAt)}</time>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="note-band" aria-labelledby="note-title">
+      <div class="container note-band__grid">
+        <h2 class="note-band__title" id="note-title">A shelf, not a firehose.</h2>
+        <div class="note-band__body">
+          <p>
+            Every entry is checked by hand: the link resolves, the free tier exists, and the
+            description says what the tool does. Nothing here is sponsored or ranked by traffic.
+            Prices and platforms change - the “last verified” date on each entry tells you when we
+            last looked.
+          </p>
+          <div class="note-band__links">
+            <a class="text-link" href="/about">About the index</a>
+            <a class="text-link" href="/submit">Submit a tool</a>
+            <a class="text-link" href="/rss.xml">RSS</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

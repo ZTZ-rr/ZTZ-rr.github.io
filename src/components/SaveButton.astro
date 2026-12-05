@@ -1,0 +1,22 @@
+---
+interface Props {
+  slug: string;
+  name: string;
+}
+
+const { slug, name } = Astro.props;
+---
+
+<button
+  type="button"
+  class="save-button"
+  data-save={slug}
+  data-save-name={name}
+  aria-pressed="false"
+  aria-label={`Save ${name}`}
+>
+  <svg viewBox="0 0 12 14" aria-hidden="true">
+    <path d="M1 1h10v12L6 9.6 1 13V1Z"></path>
+  </svg>
+  <span data-save-label aria-hidden="true">Save</span>
+</button>

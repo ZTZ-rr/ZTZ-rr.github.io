@@ -1,0 +1,18 @@
+---
+const savedLabel = 'Saved';
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/">
+      <span>Shelfmark</span>
+      <span class="brand__sub" aria-hidden="true">Index</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/search">Search <kbd class="kbd" aria-hidden="true">/</kbd></a>
+      <a href="/search?saved=1">Saved <span class="site-nav__count" data-saved-count>0</span></a>
+      <a href="/submit">Submit</a>
+      <a href="/about">About</a>
+    </nav>
+  </div>
+</header>

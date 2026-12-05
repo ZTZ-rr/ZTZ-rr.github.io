@@ -1,0 +1,64 @@
+---
+import SaveButton from './SaveButton.astro';
+import { categoryBySlug, platformLabels, priceLabels } from '../lib/directory';
+
+interface Props {
+  tool: {
+    name: string;
+    slug: string;
+    description: string;
+    category: string;
+    tags: string[];
+    pricing: string;
+    platforms: string[];
+    offline: boolean;
+  };
+}
+
+const { tool } = Astro.props;
+const category = categoryBySlug[tool.category];
+const platformText = tool.platforms.map((platform) => platformLabels[platform] ?? platform).join(', ');
+---
+
+<li
+  class="entry"
+  data-entry
+  data-slug={tool.slug}
+  data-tags={tool.tags.join(' ')}
+  data-platforms={tool.platforms.join(' ')}
+  data-pricing={tool.pricing}
+  data-offline={tool.offline ? 'true' : 'false'}
+>
+  <div class="entry__body">
+    <h2 class="entry__name"><a href={`/tool/${tool.slug}`}>{tool.name}</a></h2>
+    <p class="entry__desc">{tool.description}</p>
+    <p class="entry__meta">
+      <a href={`/category/${tool.category}`}>{category?.name ?? tool.category}</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="entry__tags">
+        {
+          tool.tags.map((tag, index) => (
+            <>
+              <a href={`/search?tag=${tag}`}>{tag}</a>
+              {index < tool.tags.length - 1 ? ', ' : ''}
+            </>
+          ))
+        }
+      </span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>{platformText}</span>
+      {
+        tool.offline && (
+          <>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>offline</span>
+          </>
+        )
+      }
+    </p>
+  </div>
+  <div class="entry__side">
+    <span class={`price price--${tool.pricing}`}>{priceLabels[tool.pricing] ?? tool.pricing}</span>
+    <SaveButton slug={tool.slug} name={tool.name} />
+  </div>
+</li>

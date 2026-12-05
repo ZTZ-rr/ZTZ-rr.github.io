@@ -1,0 +1,21 @@
+{
+  "name": "shelfmark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shelfmark - a curated index of free, browser-based tools.",
+  "scripts": {
+    "dev": "astro dev",
+    "validate": "node scripts/validate-tools.mjs",
+    "build": "npm run validate && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "astro": "^7.4.14",
+    "fuse.js": "^7.5.0"
+  }
+}

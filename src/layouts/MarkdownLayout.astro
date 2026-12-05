@@ -1,0 +1,20 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+const { frontmatter } = Astro.props;
+---
+
+<BaseLayout title={frontmatter.title} description={frontmatter.description}>
+  <main id="main">
+    <div class="container">
+      <header class="page-head page-head--simple">
+        {frontmatter.kicker && <p class="eyebrow">{frontmatter.kicker}</p>}
+        <h1 class="page-title">{frontmatter.title}</h1>
+        {frontmatter.description && <p class="page-lede page-lede--spaced">{frontmatter.description}</p>}
+      </header>
+      <article class="prose">
+        <slot />
+      </article>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categories } from '../lib/directory';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Submit a tool"
+  description="Contribute a free, browser-based tool to the Shelfmark index. Guidelines and a submission form."
+>
+  <main id="main">
+    <header class="page-head">
+      <div class="container">
+        <p class="eyebrow">Contribute</p>
+        <h1 class="page-title">Put something<br />on the shelf.</h1>
+        <p class="page-lede" style="margin-top: var(--s-5)">
+          One tool per submission. Fill in what you know, leave the rest for the editor, and the form
+          will prepare a GitHub issue for review.
+        </p>
+      </div>
+    </header>
+
+    <div class="container submit-grid">
+      <aside class="submit-guide" aria-labelledby="guide-title">
+        <h2 class="section-title" id="guide-title">What belongs here</h2>
+        <ol class="guide-list">
+          <li>It runs in a browser. A downloadable companion is fine; a desktop-only app is not.</li>
+          <li>There is a usable free way in. Paid-only tools, trials, and card-required demos are out.</li>
+          <li>You link the official site, not an affiliate, mirror, or download wrapper.</li>
+          <li>The description says what it does, in plain language, in 160 characters or fewer.</li>
+          <li>One entry per tool. Duplicates get merged, not published twice.</li>
+          <li>Say what you know. If you have not used it, mention that in the notes.</li>
+          <li>No referral links, SEO copy, or AI-written descriptions. They are declined.</li>
+        </ol>
+        <p class="guide-note">
+          Every submission is checked by hand: the link, the free tier, the platform list, and the
+          pricing label. Published changes are recorded in the
+          <a href="/changelog">changelog</a>. Questions go to the
+          <a href={`${site.repo}/issues`}>issue tracker</a>.
+        </p>
+      </aside>
+
+      <div class="submit-form-wrap">
+        <form class="submit-form" data-submit-form novalidate>
+          <div class="field">
+            <label class="field__label" for="tool-name">Tool name</label>
+            <input id="tool-name" name="name" type="text" autocomplete="off" maxlength="60" aria-describedby="error-name" />
+            <p class="field__error" id="error-name" data-error-for="name"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="tool-url">Official link</label>
+            <input id="tool-url" name="url" type="url" inputmode="url" placeholder="https://" autocomplete="off" aria-describedby="hint-url error-url" />
+            <p class="field__hint" id="hint-url">The https address of the tool itself.</p>
+            <p class="field__error" id="error-url" data-error-for="url"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="tool-category">Category</label>
+            <select id="tool-category" name="category" aria-describedby="error-category">
+              <option value="">Pick one</option>
+              {categories.map((category) => <option value={category.slug}>{category.name}</option>)}
+            </select>
+            <p class="field__error" id="error-category" data-error-for="category"></p>
+          </div>
+
+          <fieldset class="field" data-group="pricing">
+            <legend class="field__label">Pricing</legend>
+            <div class="radio-set">
+              <label class="choice"><input type="radio" name="pricing" value="free" aria-describedby="error-pricing" /> Free</label>
+              <label class="choice"><input type="radio" name="pricing" value="freemium" aria-describedby="error-pricing" /> Freemium</label>
+              <label class="choice"><input type="radio" name="pricing" value="open-source" aria-describedby="error-pricing" /> Open source</label>
+            </div>
+            <p class="field__error" id="error-pricing" data-error-for="pricing"></p>
+          </fieldset>
+
+          <fieldset class="field field--full" data-group="platforms">
+            <legend class="field__label">Platforms</legend>
+            <div class="check-set">
+              {['web', 'windows', 'macos', 'linux', 'ios', 'android'].map((platform) => (
+                <label class="choice">
+                  <input type="checkbox" name="platforms" value={platform} aria-describedby="error-platforms" />
+                  {platform === 'macos' ? 'macOS' : platform === 'ios' ? 'iOS' : platform.charAt(0).toUpperCase() + platform.slice(1)}
+                </label>
+              ))}
+            </div>
+            <p class="field__error" id="error-platforms" data-error-for="platforms"></p>
+          </fieldset>
+
+          <div class="field field--full">
+            <label class="field__label" for="tool-tags">Tags</label>
+            <input id="tool-tags" name="tags" type="text" placeholder="pdf, conversion, documents" autocomplete="off" aria-describedby="hint-tags error-tags" />
+            <p class="field__hint" id="hint-tags">Comma-separated, lowercase. These power the filters.</p>
+            <p class="field__error" id="error-tags" data-error-for="tags"></p>
+          </div>
+
+          <div class="field field--full">
+            <label class="field__label" for="tool-description">One-line description</label>
+            <textarea id="tool-description" name="description" rows="3" aria-describedby="hint-description error-description"></textarea>
+            <div class="field__footer">
+              <p class="field__hint" id="hint-description">What it does - not how it feels. 160 characters max.</p>
+              <span class="char-count" data-char-count>0 / 160</span>
+            </div>
+            <p class="field__error" id="error-description" data-error-for="description"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="tool-alternatives">Alternatives <span class="muted">(optional)</span></label>
+            <input id="tool-alternatives" name="alternatives" type="text" placeholder="GIMP, Photopea" autocomplete="off" aria-describedby="hint-alternatives" />
+            <p class="field__hint" id="hint-alternatives">Similar tools, comma-separated.</p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="tool-submitter">Your name or handle <span class="muted">(optional)</span></label>
+            <input id="tool-submitter" name="submitter" type="text" autocomplete="nickname" />
+          </div>
+
+          <div class="field field--full">
+            <label class="field__label" for="tool-notes">Notes for the editor <span class="muted">(optional)</span></label>
+            <textarea id="tool-notes" name="notes" rows="3" aria-describedby="hint-notes"></textarea>
+            <p class="field__hint" id="hint-notes">Anything that helps: limits on the free tier, a better category, a correction.</p>
+          </div>
+
+          <label class="choice field--full">
+            <input type="checkbox" name="offline" />
+            Works offline after the page has loaded
+          </label>
+
+          <div class="submit-actions">
+            <button class="button button--primary" type="submit">
+              Review &amp; open issue <span aria-hidden="true">→</span>
+            </button>
+            <p class="form-status" data-form-status aria-live="polite">
+              Nothing is sent from this page. The next step opens a prefilled GitHub issue.
+            </p>
+          </div>
+
+          <section class="submission-output" data-submission-output hidden aria-labelledby="output-title">
+            <h2 id="output-title">Issue draft ready</h2>
+            <p>
+              Nothing was submitted. Open the prefilled issue on GitHub to send it for review, or copy
+              the entry and share it another way.
+            </p>
+            <pre><code data-submission-json></code></pre>
+            <div class="submission-output__actions">
+              <a
+                class="button button--primary"
+                data-submission-link
+                href={`${site.repo}/issues/new`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open GitHub issue <span aria-hidden="true">↗</span>
+              </a>
+              <button class="button" type="button" data-copy-submission>Copy entry</button>
+            </div>
+          </section>
+        </form>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initSubmitForm } from '../scripts/submit';
+  initSubmitForm();
+</script>

@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FilterBar from '../components/FilterBar.astro';
+import ToolRow from '../components/ToolRow.astro';
+import { searchIndex, tools } from '../lib/directory';
+---
+
+<BaseLayout
+  title="Search"
+  description="Search every free browser tool in the Shelfmark index, then filter by tag, platform, price, or offline use."
+>
+  <main id="main" data-directory>
+    <header class="page-head page-head--simple">
+      <div class="container">
+        <p class="eyebrow">Search · {tools.length} entries</p>
+        <h1 class="page-title">Find a tool.</h1>
+
+        <form
+          class="search-form search-page__form"
+          role="search"
+          action="/search"
+          method="get"
+          data-search-form
+        >
+          <label class="visually-hidden" for="search-q">Search tools</label>
+          <input
+            id="search-q"
+            name="q"
+            type="search"
+            data-search-input
+            placeholder="Name, task, tag, or category"
+            autocomplete="off"
+          />
+          <button type="submit" aria-label="Search">
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <FilterBar items={tools} />
+
+    <section class="entries" aria-label="Search results">
+      <div class="container">
+        <ol class="entry-list">
+          {tools.map((tool) => <ToolRow tool={tool} />)}
+        </ol>
+        <div class="empty" data-empty hidden>
+          <h2 class="empty__title">Nothing matches.</h2>
+          <p class="empty__body">
+            Try a shorter word, a different spelling, or remove a filter. Saved tools live in this
+            browser only.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script type="application/json" id="directory-data" set:html={JSON.stringify(searchIndex(tools))} />
+  </main>
+</BaseLayout>
+
+<script>
+  import { initDirectory } from '../scripts/directory';
+  initDirectory();
+</script>

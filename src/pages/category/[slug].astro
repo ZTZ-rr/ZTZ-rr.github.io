@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import ToolRow from '../../components/ToolRow.astro';
+import { categories, categoryBySlug, categoryTools, searchIndex } from '../../lib/directory';
+
+export function getStaticPaths() {
+  return categories.map((category, index) => ({
+    params: { slug: category.slug },
+    props: { category, index },
+  }));
+}
+
+const { category, index } = Astro.props;
+const items = categoryTools(category.slug);
+const ordinal = String(index + 1).padStart(2, '0');
+const total = String(categories.length).padStart(2, '0');
+---
+
+<BaseLayout title={`${category.name} tools`} description={category.description}>
+  <main id="main" data-directory>
+    <header class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Index</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{category.name}</span>
+        </nav>
+
+        <div class="page-head__grid">
+          <div class="page-head__main">
+            <p class="eyebrow">Category {ordinal} / {total}</p>
+            <h1 class="page-title">{category.name}</h1>
+          </div>
+          <div class="page-head__aside">
+            <p class="page-lede">{category.description}</p>
+            <p class="page-meta">{items.length} entries · free to try</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <FilterBar items={items} />
+
+    <section class="entries" aria-label={`${category.name} entries`}>
+      <div class="container">
+        <ol class="entry-list">
+          {items.map((tool) => <ToolRow tool={tool} />)}
+        </ol>
+        <div class="empty" data-empty hidden>
+          <h2 class="empty__title">Nothing matches.</h2>
+          <p class="empty__body">
+            Try a broader filter, or <a class="text-link" href={`/category/${category.slug}`}>reset the category</a>.
+            Saved tools live in this browser only.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script type="application/json" id="directory-data" set:html={JSON.stringify(searchIndex(items))} />
+  </main>
+</BaseLayout>
+
+<script>
+  import { initDirectory } from '../../scripts/directory';
+  initDirectory();
+</script>
