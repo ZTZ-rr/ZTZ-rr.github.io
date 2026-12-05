@@ -5,3 +5,12 @@
 THIS IS A FULL SENTENCE IN CAPITALS THAT COUNT 42 CHARACTERS
 
 this is a full sentence in non capitals that count 45 characters
+
+
+
+\[go see about html's](https://link-url-here.org)
+
+\[or com see the test file !](https://link-url-here.org)
+
+
+
