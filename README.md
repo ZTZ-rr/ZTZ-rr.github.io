@@ -8,9 +8,9 @@ this is a full sentence in non capitals that count 45 characters
 
 
 
-\[go see about html's](https://link-url-here.org)
+[go see about html's](https://www3.sozaaaa.xo.je/about/index.html)
 
-\[or com see the test file !](https://link-url-here.org)
+[or com see the test file !](https://www3.sozaaaa.xo.je/aoubt/test)
 
 
 
