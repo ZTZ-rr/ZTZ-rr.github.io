@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# Sitemap is generated at build time.
-Sitemap: https://www3.sozaaaa.xo.je/sitemap-index.xml
