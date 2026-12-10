@@ -1,17 +1,17 @@
 # Vaultshell
 
-[![CI](https://github.com/ZTZ-rr/vaultshell/actions/workflows/ci.yml/badge.svg)](https://github.com/ZTZ-rr/vaultshell/actions/workflows/ci.yml)
-[![Release](https://github.com/ZTZ-rr/vaultshell/actions/workflows/release.yml/badge.svg)](https://github.com/ZTZ-rr/vaultshell/actions/workflows/release.yml)
-[![Deploy](https://github.com/ZTZ-rr/vaultshell/actions/workflows/deploy.yml/badge.svg)](https://github.com/ZTZ-rr/vaultshell/actions/workflows/deploy.yml)
+[![CI](https://github.com/ZTZ-rr/ZTZ-rr.github.io/actions/workflows/vaultshell-ci.yml/badge.svg)](https://github.com/ZTZ-rr/ZTZ-rr.github.io/actions/workflows/vaultshell-ci.yml)
+[![Release](https://github.com/ZTZ-rr/ZTZ-rr.github.io/actions/workflows/vaultshell-release.yml/badge.svg)](https://github.com/ZTZ-rr/ZTZ-rr.github.io/actions/workflows/vaultshell-release.yml)
+[![Deploy](https://github.com/ZTZ-rr/ZTZ-rr.github.io/actions/workflows/vaultshell-deploy.yml/badge.svg)](https://github.com/ZTZ-rr/ZTZ-rr.github.io/actions/workflows/vaultshell-deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Cloud file storage with a sandboxed command prompt. Users sign in, keep files in the
 cloud, and run files or shell commands inside an isolated container from the browser.
 
-> This project lives in `vaultshell/` next to the existing GitHub Pages site so nothing
-> else in the repository is affected. See
-> [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to publish it as its own GitHub repo and deploy
-> it from GitHub Actions.
+> This project lives in `vaultshell/` inside the `ZTZ-rr.github.io` repository. Its
+> GitHub Actions workflows are active at the repository root
+> (`vaultshell-*.yml`). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for server
+> deployment, or for publishing the folder as its own repository.
 
 ## Features
 

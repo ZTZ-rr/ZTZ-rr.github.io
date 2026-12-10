@@ -18,7 +18,22 @@ git tag v0.1.0 ──► Release workflow ──► ghcr.io/<owner>/<repo>-{api,
                             Caddy (TLS) ─► web ─► api ─► sandbox containers
 ```
 
-## 0. Publish this folder as its own repository
+## Keeping the project inside ZTZ-rr.github.io
+
+The project can stay in the Pages repository instead of becoming its own repo.
+In that setup:
+
+- Skip step 0.
+- The active workflows live at the repository root: `vaultshell-ci.yml`,
+  `vaultshell-release.yml`, and `vaultshell-deploy.yml` under `.github/workflows/`.
+- Release tags use the `vaultshell-` prefix, e.g. `vaultshell-v0.1.0`, so site
+  and app releases stay separate.
+- Everything else (server setup, secrets, TLS, rollback) is unchanged.
+
+The rest of this guide describes the standalone layout. The copies of the GitHub
+files under `vaultshell/.github` are kept for when you split it out.
+
+## 0. Publish this folder as its own repository (optional)
 
 The project currently lives inside the `ZTZ-rr.github.io` Pages repository.
 Publish only this folder as a separate repo:
@@ -33,6 +48,45 @@ gh repo create vaultshell --private --source=. --remote=origin --push
 
 If you use another owner/name, update the badges in `README.md` and the links in
 `SECURITY.md` / `.github/ISSUE_TEMPLATE/config.yml`.
+
+### Using GitHub Desktop instead of the CLI
+
+GitHub Desktop works per repository, so create the new repo **outside** the
+Pages repository instead of initializing it inside `ZTZ-rr.github.io`:
+
+1. **File → New repository…**
+   - Name: `vaultshell`
+   - Local path: e.g. `C:\Users\you\Documents\GitHub` (Desktop creates
+     `...\GitHub\vaultshell`)
+   - Leave "Initialize with README", ".gitignore", and "License" unchecked -
+     the project already has all three.
+   - Click **Create repository**.
+2. Copy the project into the new folder, excluding build output and dependencies
+   (PowerShell):
+
+   ```powershell
+   $src = "C:\Users\pvzdb\Documents\GitHub\ZTZ-rr.github.io\vaultshell"
+   $dst = "C:\Users\pvzdb\Documents\GitHub\vaultshell"
+   robocopy $src $dst /E /XD node_modules dist data .git
+   ```
+
+   (Robocopy exit codes 1-7 mean success; GitHub Desktop's `.git` folder in the
+   destination is preserved.)
+3. GitHub Desktop now lists the files. Write a summary like
+   `Vaultshell 0.1.0`, commit, then click **Publish repository** (keep
+   "Private repository" checked if you want a private repo).
+4. Continue below with the server setup and the GitHub environment/secrets.
+
+GitHub Desktop has no tag UI. After the repo is pushed, create the first tag
+either from **Repository → Open in Terminal**:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+or on github.com via **Releases → Draft a new release → choose tag `v0.1.0` →
+Publish release**, which creates and pushes the tag for you.
 
 ## 1. Server prerequisites
 
@@ -112,8 +166,10 @@ Paste `vaultshell_deploy` into `DEPLOY_SSH_KEY` and `known_hosts` into
 ## 4. Release and deploy
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.0          # standalone repo
+# or, inside ZTZ-rr.github.io:
+git tag vaultshell-v0.1.0
+git push origin <tag>
 ```
 
 - **Release** builds and pushes three images, tagged `v0.1.0` and `latest`.

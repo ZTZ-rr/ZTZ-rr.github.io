@@ -1,0 +1,39 @@
+# Active CI for the Vaultshell project that lives in vaultshell/.
+# The copy under vaultshell/.github is for publishing the folder as its own repo.
+name: Vaultshell CI
+
+on:
+  push:
+    paths:
+      - "vaultshell/**"
+      - ".github/workflows/vaultshell-ci.yml"
+  pull_request:
+    paths:
+      - "vaultshell/**"
+      - ".github/workflows/vaultshell-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vaultshell-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: vaultshell
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vaultshell/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

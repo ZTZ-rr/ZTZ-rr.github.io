@@ -1,0 +1,72 @@
+# Publishes Vaultshell images to GHCR. Active in ZTZ-rr.github.io.
+# Tag with the vaultshell- prefix (e.g. vaultshell-v0.1.0) so site releases
+# and app releases stay separate.
+name: Vaultshell Release
+
+on:
+  push:
+    tags: ["vaultshell-v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: vaultshell-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Compute lowercase image prefix
+        id: prefix
+        run: |
+          echo "value=$(echo 'ghcr.io/${{ github.repository_owner }}/vaultshell' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: vaultshell
+          file: vaultshell/infra/Dockerfile.api
+          push: true
+          tags: |
+            ${{ steps.prefix.outputs.value }}-api:${{ github.ref_name }}
+            ${{ steps.prefix.outputs.value }}-api:latest
+          cache-from: type=gha,scope=vaultshell-api
+          cache-to: type=gha,mode=max,scope=vaultshell-api
+
+      - name: Build and push web image
+        uses: docker/build-push-action@v6
+        with:
+          context: vaultshell
+          file: vaultshell/infra/Dockerfile.web
+          push: true
+          tags: |
+            ${{ steps.prefix.outputs.value }}-web:${{ github.ref_name }}
+            ${{ steps.prefix.outputs.value }}-web:latest
+          cache-from: type=gha,scope=vaultshell-web
+          cache-to: type=gha,mode=max,scope=vaultshell-web
+
+      - name: Build and push sandbox image
+        uses: docker/build-push-action@v6
+        with:
+          context: vaultshell/infra/sandbox
+          file: vaultshell/infra/sandbox/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.prefix.outputs.value }}-sandbox:${{ github.ref_name }}
+            ${{ steps.prefix.outputs.value }}-sandbox:latest
+          cache-from: type=gha,scope=vaultshell-sandbox
+          cache-to: type=gha,mode=max,scope=vaultshell-sandbox

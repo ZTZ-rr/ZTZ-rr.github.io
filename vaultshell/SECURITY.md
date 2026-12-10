@@ -12,7 +12,7 @@
 Please **do not open a public issue** for security problems.
 
 Use GitHub's private reporting flow:
-[Report a vulnerability](https://github.com/ZTZ-rr/vaultshell/security/advisories/new)
+[Report a vulnerability](https://github.com/ZTZ-rr/ZTZ-rr.github.io/security/advisories/new)
 (Security tab → Advisories → Report a vulnerability).
 
 Include:
