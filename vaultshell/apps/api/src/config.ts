@@ -31,6 +31,7 @@ const schema = z.object({
 
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(1024).default(100),
   DEFAULT_QUOTA_BYTES: z.coerce.number().int().positive().default(5 * 1024 ** 3),
+  ALLOW_REGISTRATION: boolString('true'),
   CLAMAV_HOST: z.string().optional(),
   CLAMAV_PORT: z.coerce.number().int().positive().default(3310),
 

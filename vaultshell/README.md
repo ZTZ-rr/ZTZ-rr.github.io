@@ -1,10 +1,17 @@
 # Vaultshell
 
+[![CI](https://github.com/ZTZ-rr/vaultshell/actions/workflows/ci.yml/badge.svg)](https://github.com/ZTZ-rr/vaultshell/actions/workflows/ci.yml)
+[![Release](https://github.com/ZTZ-rr/vaultshell/actions/workflows/release.yml/badge.svg)](https://github.com/ZTZ-rr/vaultshell/actions/workflows/release.yml)
+[![Deploy](https://github.com/ZTZ-rr/vaultshell/actions/workflows/deploy.yml/badge.svg)](https://github.com/ZTZ-rr/vaultshell/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Cloud file storage with a sandboxed command prompt. Users sign in, keep files in the
 cloud, and run files or shell commands inside an isolated container from the browser.
 
 > This project lives in `vaultshell/` next to the existing GitHub Pages site so nothing
-> else in the repository is affected.
+> else in the repository is affected. See
+> [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to publish it as its own GitHub repo and deploy
+> it from GitHub Actions.
 
 ## Features
 
@@ -38,7 +45,7 @@ Browser (React + xterm.js)
                                CPU/mem/PID/time limits)
 ```
 
-Monorepo layout:
+Project layout:
 
 ```
 vaultshell/
@@ -49,9 +56,12 @@ vaultshell/
 │  ├─ db/schema.sql   database schema
 │  └─ test/           Vitest security tests
 ├─ apps/web/          React + Vite + Tailwind frontend
-├─ infra/             Dockerfiles, nginx, sandbox image
-├─ docs/THREAT_MODEL.md
-└─ docker-compose.yml
+├─ infra/             Dockerfiles, nginx, Caddy, sandbox image, deploy script
+├─ docs/              THREAT_MODEL.md, DEPLOYMENT.md
+├─ .github/           CI, release, deploy workflows, templates, Dependabot
+├─ docker-compose.yml      local stack
+├─ docker-compose.prod.yml production stack (GHCR images + Caddy TLS)
+└─ CHANGELOG.md
 ```
 
 ## Quick start (Docker)
@@ -98,6 +108,20 @@ Notes:
   `sandbox_unavailable` error).
 - Without MinIO/S3, the default local storage driver writes blobs under `./data/storage`.
 
+## Deploy from GitHub Actions
+
+The repo ships three workflows:
+
+- **CI** - typecheck, tests, and builds on every push/PR.
+- **Release** - on a `v*` tag, publishes API/web/sandbox images to GHCR and creates
+  a GitHub Release.
+- **Deploy** - after a successful Release (or manually with an image tag), SSHes to
+  your server and restarts the production stack.
+
+`docker-compose.prod.yml` runs the published images behind Caddy with automatic TLS.
+
+Full walkthrough: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Configuration
 
 All settings are environment variables; see [`.env.example`](.env.example). Important ones:
@@ -114,6 +138,7 @@ All settings are environment variables; see [`.env.example`](.env.example). Impo
 | `SANDBOX_MEMORY_MB` / `SANDBOX_CPUS` / `SANDBOX_PIDS` | 512 / 1 / 128 | sandbox limits |
 | `SANDBOX_TIMEOUT_SECONDS` | 60 | max command runtime |
 | `EXECUTION_CONCURRENCY` | 2 | concurrent executions per user / globally |
+| `ALLOW_REGISTRATION` | `true` | set to `false` to close signups on a private instance |
 | `CLAMAV_HOST` | unset | enables malware scanning of uploads |
 
 ## Testing
@@ -150,6 +175,7 @@ cat /etc/shadow            # should be unreadable
 - [ ] Run with Redis for rate limits if you scale past one API instance.
 - [ ] Point `CLAMAV_HOST` at a clamd instance.
 - [ ] Back up Postgres and object storage.
+- [ ] After creating your account, set `ALLOW_REGISTRATION=false`.
 - [ ] Review `docs/THREAT_MODEL.md` and the residual risks.
 
 ## Known limitations

@@ -1,0 +1,133 @@
+name: vaultshell
+
+x-app-env: &app-env
+  NODE_ENV: production
+  PORT: "8787"
+  BASE_URL: https://${DOMAIN:?set DOMAIN in .env}
+  APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
+  COOKIE_SECURE: "true"
+  DATABASE_URL: postgres://vaultshell:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/vaultshell
+  STORAGE_DRIVER: s3
+  S3_ENDPOINT: http://minio:9000
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_BUCKET: vaultshell
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+  S3_FORCE_PATH_STYLE: "true"
+  REDIS_URL: redis://redis:6379
+  SANDBOX_ENABLED: "true"
+  SANDBOX_RUNTIME: ${SANDBOX_RUNTIME:-runc}
+  SANDBOX_IMAGE: ${IMAGE_PREFIX:?set IMAGE_PREFIX in .env}-sandbox:${VAULTSHELL_TAG:-latest}
+  SANDBOX_TIMEOUT_SECONDS: ${SANDBOX_TIMEOUT_SECONDS:-60}
+  SANDBOX_MEMORY_MB: ${SANDBOX_MEMORY_MB:-512}
+  SANDBOX_CPUS: ${SANDBOX_CPUS:-1}
+  SANDBOX_PIDS: ${SANDBOX_PIDS:-128}
+  SANDBOX_WORKSPACE_MB: ${SANDBOX_WORKSPACE_MB:-256}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+  ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+  CLAMAV_HOST: ${CLAMAV_HOST:-}
+  TRUST_PROXY: "true"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vaultshell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: vaultshell
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaultshell -d vaultshell"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+    volumes:
+      - miniodata:/data
+    ports:
+      # Loopback only: use an SSH tunnel for admin console/backup access.
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY"; do sleep 1; done;
+      mc mb --ignore-existing local/vaultshell;
+      mc version enable local/vaultshell || true;
+      exit 0;
+      "
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  # Pulled so the API can spawn sandboxes by image tag. Exits immediately.
+  sandbox-image:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX in .env}-sandbox:${VAULTSHELL_TAG:-latest}
+    entrypoint: ["/bin/true"]
+    restart: "no"
+
+  api:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX in .env}-api:${VAULTSHELL_TAG:-latest}
+    restart: unless-stopped
+    environment: *app-env
+    volumes:
+      # Needed to launch sandbox containers. Prefer a dedicated runner host
+      # or a restricted socket proxy in high-assurance deployments.
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      minio-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+      sandbox-image:
+        condition: service_completed_successfully
+
+  web:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX in .env}-web:${VAULTSHELL_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  miniodata:
+  caddy_data:
+  caddy_config:

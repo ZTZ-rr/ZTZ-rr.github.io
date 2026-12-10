@@ -58,6 +58,9 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AppDeps): void {
   const authLimit = rateLimit(limiter, 'auth', 10, 15 * 60)
 
   app.post('/auth/register', { preHandler: [authLimit] }, async (request, reply) => {
+    if (config.ALLOW_REGISTRATION !== 'true') {
+      return reply.code(403).send({ error: 'registration_disabled' })
+    }
     const body = registerSchema.parse(request.body)
     const issues = passwordIssues(body.password)
     if (issues.length > 0) {
