@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= guild.name || 'Server' %> - Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <% if (guild.icon) { %>
+        <img class="guild-icon" src="<%= guild.icon %>" alt="">
+      <% } else { %>
+        <div class="guild-icon fallback"><%= (guild.name || '?').slice(0, 1).toUpperCase() %></div>
+      <% } %>
+      <div>
+        <h1><%= guild.name || `Server ${guild.id}` %></h1>
+        <div class="subline">
+          <span class="badge <%= botOnline ? 'online' : 'offline' %>"><%= botOnline ? 'Bot online' : 'Bot offline' %></span>
+          <% if (discordGuild) { %>
+            <span class="muted small"><%= discordGuild.memberCount %> members</span>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <form method="post" action="/logout">
+      <button type="submit" class="ghost">Log out</button>
+    </form>
+  </header>
+
+  <main class="container">
+    <% if (saved) { %><div class="alert success">Settings saved.</div><% } %>
+    <% if (!discordGuild) { %>
+      <div class="alert warning">The bot is not in this server right now, so channels and roles cannot be listed. Re-invite it and reload this page.</div>
+    <% } %>
+
+    <% if (isOwner) { %>
+      <form method="get" action="/dashboard" class="owner-switch card">
+        <div>
+          <strong>Owner view</strong>
+          <p class="muted small">You can open any server the bot has data for.</p>
+        </div>
+        <select name="guild" onchange="this.form.submit()">
+          <% allGuilds.forEach((entry) => { %>
+            <option value="<%= entry.id %>" <%= entry.id === guild.id ? 'selected' : '' %>><%= entry.name || entry.id %></option>
+          <% }) %>
+        </select>
+        <noscript><button type="submit" class="ghost">Switch</button></noscript>
+      </form>
+    <% } %>
+
+    <form method="post" action="/settings" class="stack-lg">
+      <input type="hidden" name="guildId" value="<%= guild.id %>">
+
+      <section class="card">
+        <h2>Join ping</h2>
+        <p class="muted">Ping new members when they join the server.</p>
+
+        <label class="check">
+          <input type="checkbox" name="joinPingEnabled" <%= guild.settings.joinPingEnabled ? 'checked' : '' %>>
+          Ping new members
+        </label>
+
+        <div class="field">
+          <label for="joinPingChannelId">Join channel</label>
+          <% if (discordGuild) { %>
+            <select id="joinPingChannelId" name="joinPingChannelId">
+              <option value="">- none -</option>
+              <% channels.forEach((channel) => { %>
+                <option value="<%= channel.id %>" <%= guild.settings.joinPingChannelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+              <% }) %>
+            </select>
+          <% } else { %>
+            <input id="joinPingChannelId" name="joinPingChannelId" value="<%= guild.settings.joinPingChannelId || '' %>" placeholder="Channel ID">
+          <% } %>
+          <p class="hint">The ping is only sent when a channel is selected.</p>
+        </div>
+
+        <div class="field">
+          <label for="joinPingMessage">Message</label>
+          <textarea id="joinPingMessage" name="joinPingMessage" rows="3" maxlength="500"><%= guild.settings.joinPingMessage %></textarea>
+          <p class="hint">Placeholders: <code>{user}</code> (mention), <code>{username}</code>, <code>{server}</code>, <code>{memberCount}</code></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Moderation</h2>
+        <p class="muted">Pick which moderation features are active on this server.</p>
+
+        <label class="check">
+          <input type="checkbox" name="modOriginalEnabled" <%= guild.settings.modOriginalEnabled ? 'checked' : '' %>>
+          <span><strong>Original moderation</strong> - mods use <code>/warn</code>, <code>/timeout</code>, <code>/kick</code> and <code>/ban</code></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="modAutomodEnabled" <%= guild.settings.modAutomodEnabled ? 'checked' : '' %>>
+          <span><strong>Automod word filter</strong> - the bot removes messages containing banned words</span>
+        </label>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="modRoleId">Mod role</label>
+            <% if (discordGuild) { %>
+              <select id="modRoleId" name="modRoleId">
+                <option value="">- none -</option>
+                <% roles.forEach((role) => { %>
+                  <option value="<%= role.id %>" <%= guild.settings.modRoleId === role.id ? 'selected' : '' %>>@<%= role.name %></option>
+                <% }) %>
+              </select>
+            <% } else { %>
+              <input id="modRoleId" name="modRoleId" value="<%= guild.settings.modRoleId || '' %>" placeholder="Role ID">
+            <% } %>
+          </div>
+
+          <div class="field">
+            <label for="modLogChannelId">Mod log channel</label>
+            <% if (discordGuild) { %>
+              <select id="modLogChannelId" name="modLogChannelId">
+                <option value="">- none -</option>
+                <% channels.forEach((channel) => { %>
+                  <option value="<%= channel.id %>" <%= guild.settings.modLogChannelId === channel.id ? 'selected' : '' %>>#<%= channel.name %></option>
+                <% }) %>
+              </select>
+            <% } else { %>
+              <input id="modLogChannelId" name="modLogChannelId" value="<%= guild.settings.modLogChannelId || '' %>" placeholder="Channel ID">
+            <% } %>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="automodWords">Automod words (one per line)</label>
+          <textarea id="automodWords" name="automodWords" rows="4" placeholder="badword&#10;another one"><%= guild.settings.automodWords.join('\n') %></textarea>
+          <p class="hint">Simple case-insensitive contains match. Automod needs the Message Content intent enabled in the Discord Developer Portal.</p>
+        </div>
+
+        <div class="field">
+          <label for="automodAction">Automod action</label>
+          <select id="automodAction" name="automodAction">
+            <option value="delete" <%= guild.settings.automodAction === 'delete' ? 'selected' : '' %>>Delete the message</option>
+            <option value="timeout" <%= guild.settings.automodAction === 'timeout' ? 'selected' : '' %>>Delete + timeout 10 minutes</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="primary">Save settings</button>
+      </div>
+    </form>
+
+    <section class="card">
+      <h2>Dashboard access</h2>
+      <p class="muted">
+        There are no passwords. Run <code>/login</code> in Discord and a one-time code is posted by webhook in
+        <%= codeChannel ? `#${codeChannel.name}` : (guild.codeChannelId ? 'the configured login channel' : 'a channel, after an admin runs /setup') %>.
+        Enter that code on the login page to open this dashboard.
+      </p>
+      <p class="muted small">Codes are single-use and expire after 10 minutes. Sessions last 12 hours.</p>
+    </section>
+
+    <footer class="footer muted small">discord-dashboard-bot &middot; one dashboard per server, one code per login</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "discord-dashboard-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-server Discord bot with a web dashboard secured by one-time login codes posted through a Discord webhook.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "deploy-commands": "node src/bot/deploy-commands.js",
+    "check": "node scripts/check.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  },
+  "license": "MIT"
+}
